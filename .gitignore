@@ -1,0 +1,8 @@
+﻿/target/
+target/
+*.class
+*.log
+.env
+.vscode/
+.idea/
+.github/java-upgrade/
