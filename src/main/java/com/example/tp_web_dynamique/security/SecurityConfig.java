@@ -61,8 +61,21 @@ public class SecurityConfig {
                 .logoutSuccessUrl("/login?logout")
                 .permitAll()
             )
-            .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))
-            .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
+            // h2-console config (dev only)
+            // .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))
+            // .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
+            // 
+           .formLogin(form -> form
+            .loginPage("/login")
+            .loginProcessingUrl("/login")
+            .defaultSuccessUrl("/products", true)
+            .permitAll()
+            )
+            .logout(logout -> logout
+            .logoutSuccessUrl("/login?logout")
+            .permitAll()
+            ); 
+
 
         return http.build();
     }
