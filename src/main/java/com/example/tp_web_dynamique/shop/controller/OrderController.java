@@ -3,6 +3,7 @@ package com.example.tp_web_dynamique.shop.controller;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.example.tp_web_dynamique.shop.service.OrderService;
 
@@ -21,12 +22,19 @@ public class OrderController {
     public String buy(@PathVariable Long productId,
                       @RequestParam Integer quantity,
                       Principal principal,
-                      Model model) {
+                      RedirectAttributes redirectAttributes) {
         try {
             orderService.buyProduct(productId, quantity, principal);
+            redirectAttributes.addFlashAttribute("success", "Commande passée avec succès !");
             return "redirect:/orders/my";
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/products/" + productId;
+        } catch (IllegalStateException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/products/" + productId;
         } catch (Exception e) {
-            model.addAttribute("error", e.getMessage());
+            redirectAttributes.addFlashAttribute("error", "Erreur lors de l'achat.");
             return "redirect:/products";
         }
     }

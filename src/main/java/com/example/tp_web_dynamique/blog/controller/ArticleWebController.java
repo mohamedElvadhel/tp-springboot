@@ -2,32 +2,34 @@ package com.example.tp_web_dynamique.blog.controller;
 
 import com.example.tp_web_dynamique.blog.model.Article;
 import com.example.tp_web_dynamique.blog.model.Comment;
-import com.example.tp_web_dynamique.blog.repository.ArticleRepository;
 import com.example.tp_web_dynamique.blog.repository.CommentRepository;
+import com.example.tp_web_dynamique.blog.service.ArticleService;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.security.core.Authentication;
+import org.springframework.transaction.annotation.Transactional;
 
 @Controller
 @RequestMapping("/articles")
 public class ArticleWebController {
 
-    private final ArticleRepository articleRepository;
+    private final ArticleService articleService;
     private final CommentRepository commentRepository;
 
     public ArticleWebController(
-            ArticleRepository articleRepository,
+            ArticleService articleService,
             CommentRepository commentRepository
     ) {
-        this.articleRepository = articleRepository;
+        this.articleService = articleService;
         this.commentRepository = commentRepository;
     }
 
     @GetMapping
     public String list(Model model) {
-        model.addAttribute("articles", articleRepository.findAll());
+        model.addAttribute("articles", articleService.getAll());
         return "blog/list";
     }
 
@@ -39,87 +41,51 @@ public class ArticleWebController {
 
     @PostMapping
     public String save(@ModelAttribute Article article) {
-        articleRepository.save(article);
+        articleService.save(article);
         return "redirect:/articles";
     }
 
     @GetMapping("/{id}")
     public String details(@PathVariable Long id, Model model) {
-
-        Article article = articleRepository.findById(id).orElse(null);
-
+        Article article = articleService.getById(id);
         if (article == null) {
             return "redirect:/articles";
         }
-
         model.addAttribute("article", article);
-        model.addAttribute("comment", new Comment());
-
+        model.addAttribute("comments", commentRepository.findAllByArticleId(id));
         return "blog/detail";
     }
 
     @GetMapping("/edit/{id}")
     public String editForm(@PathVariable Long id, Model model) {
-
-        Article article = articleRepository.findById(id).orElse(null);
-
+        Article article = articleService.getById(id);
         if (article == null) {
             return "redirect:/articles";
         }
-
         model.addAttribute("article", article);
-
         return "blog/form";
     }
 
     @PostMapping("/update/{id}")
-    public String update(
-            @PathVariable Long id,
-            @ModelAttribute Article article
-    ) {
-
-        Article existing = articleRepository.findById(id).orElse(null);
-
-        if (existing == null) {
-            return "redirect:/articles";
-        }
-
-        existing.setTitle(article.getTitle());
-        existing.setContent(article.getContent());
-
-        articleRepository.save(existing);
-
+    public String update(@PathVariable Long id, @ModelAttribute Article article) {
+        articleService.update(id, article);
         return "redirect:/articles";
     }
 
-    @GetMapping("/delete/{id}")
+    @Transactional
+    @PostMapping("/delete/{id}")
     public String delete(@PathVariable Long id) {
-
-        articleRepository.deleteById(id);
-
+        commentRepository.deleteByArticleId(id);
+        articleService.deleteById(id);
         return "redirect:/articles";
     }
 
- @PostMapping("/{id}/comments")
-public String addComment(@PathVariable Long id,
-                         @ModelAttribute Comment comment,
-                         Authentication authentication) {
+    @PostMapping("/{articleId}/comments/delete/{commentId}")
+    public String deleteComment(@PathVariable Long articleId,
+                                @PathVariable Long commentId,
+                                Authentication authentication,
+                                RedirectAttributes redirectAttributes) {
 
-    Article article = articleRepository.findById(id).orElse(null);
-
-    if (article == null) {
-        return "redirect:/articles";
-    }
-
-    if (authentication != null && authentication.isAuthenticated()
-            && !"anonymousUser".equals(authentication.getName())) {
-
-        comment.setAuthor(authentication.getName());
-    }
-
-    comment.setArticle(article);
-    commentRepository.save(comment);
-
-    return "redirect:/articles/" + id;
-}
-}
+        Comment target = commentRepository.findById(commentId).orElse(null);
+        if (target == null) {
+            return "redirect:

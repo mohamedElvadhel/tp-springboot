@@ -27,23 +27,27 @@ public class SecurityConfig {
         http
             .userDetailsService(userDetailsService)
             .authorizeHttpRequests(auth -> auth
+                // Pages publiques
                 .requestMatchers("/login", "/register", "/error", "/css/**", "/js/**", "/images/**").permitAll()
 
+                // Blog - lecture publique
+                .requestMatchers(HttpMethod.GET, "/articles", "/articles/{id}").permitAll()
 
-                .requestMatchers(HttpMethod.GET, "/articles/**").permitAll()
-
-
+                // Blog - commentaires ouverts, suppression par admin
                 .requestMatchers(HttpMethod.POST, "/articles/*/comments").permitAll()
+                .requestMatchers(HttpMethod.POST, "/articles/*/comments/delete/*").authenticated()
 
-
+                // Blog - CRUD réservé à l'admin
+                .requestMatchers(HttpMethod.POST, "/articles").hasRole("ADMIN")
                 .requestMatchers("/articles/new").hasRole("ADMIN")
                 .requestMatchers("/articles/edit/**").hasRole("ADMIN")
                 .requestMatchers("/articles/update/**").hasRole("ADMIN")
-                .requestMatchers("/articles/delete/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/articles/delete/**").hasRole("ADMIN")
 
-
+                // Shop - lecture publique
                 .requestMatchers(HttpMethod.GET, "/products", "/products/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+
+                // Shop - achat pour les utilisateurs connectés
                 .requestMatchers("/buy/**").hasAnyRole("USER", "ADMIN")
                 .requestMatchers("/orders/my").hasAnyRole("USER", "ADMIN")
                 .requestMatchers("/orders/all").hasRole("ADMIN")
@@ -58,25 +62,4 @@ public class SecurityConfig {
                 .permitAll()
             )
             .logout(logout -> logout
-                .logoutSuccessUrl("/login?logout")
-                .permitAll()
-            )
-            // h2-console config (dev only)
-            // .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))
-            // .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
-            // 
-           .formLogin(form -> form
-            .loginPage("/login")
-            .loginProcessingUrl("/login")
-            .defaultSuccessUrl("/products", true)
-            .permitAll()
-            )
-            .logout(logout -> logout
-            .logoutSuccessUrl("/login?logout")
-            .permitAll()
-            ); 
-
-
-        return http.build();
-    }
-}
+           

@@ -49,7 +49,7 @@ public class ProductAdminController {
         return "redirect:/admin/products";
     }
 
-    @GetMapping("/delete/{id}")
+    @PostMapping("/delete/{id}")
     public String delete(@PathVariable Long id) {
         productService.delete(id);
         return "redirect:/admin/products";

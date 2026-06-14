@@ -21,7 +21,10 @@ public class Product {
     @Column(nullable = false)
     private Integer stock;
 
+//CONSTRUCTORS VIDE
     public Product() {}
+
+//GETTERS ET SETTERS
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

@@ -27,11 +27,18 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public String register(@ModelAttribute AppUser user) {
+    public String register(@ModelAttribute AppUser user, Model model) {
+        // Vérifier si le username existe déjà
+        if (userRepository.findByUsername(user.getUsername()).isPresent()) {
+            model.addAttribute("error", "Ce nom d'utilisateur est déjà pris.");
+            model.addAttribute("user", user);
+            return "auth/register";
+        }
+
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setRole(Role.ROLE_USER);
         userRepository.save(user);
 
-        return "redirect:/login";
+        return "redirect:/login?registered";
     }
 }

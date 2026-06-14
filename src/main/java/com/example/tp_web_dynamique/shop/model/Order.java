@@ -29,4 +29,11 @@ public class Order {
     public void setCustomer(AppUser customer) { this.customer = customer; }
     public List<OrderItem> getItems() { return items; }
     public void setItems(List<OrderItem> items) { this.items = items; }
+
+    public Double getTotal() {
+        if (items == null) return 0.0;
+        return items.stream()
+                .mapToDouble(i -> i.getQuantity() * i.getUnitPrice())
+                .sum();
+    }
 }

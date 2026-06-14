@@ -3,7 +3,6 @@ package com.example.tp_web_dynamique.shop.controller;
 import com.example.tp_web_dynamique.shop.model.Product;
 import com.example.tp_web_dynamique.shop.service.ProductService;
 
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Controller;
@@ -21,14 +20,8 @@ public class ProductWebController {
     }
 
     @GetMapping
-    public String list(Model model, Authentication auth) {
-        boolean authenticated = auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken);
-        boolean isAdmin = authenticated && auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"));
-
-        model.addAttribute("authenticated", authenticated);
-        model.addAttribute("isAdmin", isAdmin);
+    public String list(Model model) {
         model.addAttribute("products", productService.getAvailableProducts());
-
         return "products/list";
     }
 
@@ -37,16 +30,15 @@ public class ProductWebController {
         Product product = productService.getById(id);
         if (product == null) return "redirect:/products";
 
-        boolean authenticated = auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken);
-        boolean isAdmin = authenticated && auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"));
+        boolean isAdmin = auth != null
+                && auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"));
 
+        // Les non-admins ne voient pas les produits en rupture
         if (!isAdmin && (product.getStock() == null || product.getStock() <= 0)) {
             return "redirect:/products";
         }
 
         model.addAttribute("product", product);
-        model.addAttribute("authenticated", authenticated);
-        model.addAttribute("isAdmin", isAdmin);
         return "products/detail";
     }
 }

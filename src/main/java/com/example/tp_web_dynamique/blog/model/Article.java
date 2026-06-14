@@ -15,9 +15,11 @@ public class Article {
     private String title;
 
     @NotBlank(message = "Content is required")
+    @Column(columnDefinition = "TEXT")
     private String content;
 
-    @OneToMany(mappedBy = "article", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "article", fetch = FetchType.LAZY)
+    @OrderBy("id ASC")
     private List<Comment> comments;
 
     // getters / setters
@@ -31,5 +33,4 @@ public class Article {
     public void setContent(String content) { this.content = content; }
 
     public List<Comment> getComments() { return comments; }
-    public void setComments(List<Comment> comments) { this.comments = comments; }
-}
+    public void setComments(List<Comment> comments) { this.comm
