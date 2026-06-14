@@ -33,4 +33,5 @@ public class Article {
     public void setContent(String content) { this.content = content; }
 
     public List<Comment> getComments() { return comments; }
-    public void setComments(List<Comment> comments) { this.comm
+    public void setComments(List<Comment> comments) { this.comments = comments; }
+}

@@ -88,4 +88,51 @@ public class ArticleWebController {
 
         Comment target = commentRepository.findById(commentId).orElse(null);
         if (target == null) {
-            return "redirect:
+            return "redirect:/articles/" + articleId;
+        }
+
+        boolean isAdmin = authentication != null
+                && authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        boolean isOwner = authentication != null
+                && target.getAuthor() != null
+                && target.getAuthor().equals(authentication.getName());
+
+        if (isAdmin || isOwner) {
+            commentRepository.deleteById(commentId);
+            redirectAttributes.addFlashAttribute("commentSuccess", "Commentaire supprimé.");
+        }
+
+        return "redirect:/articles/" + articleId;
+    }
+
+    @PostMapping("/{id}/comments")
+    public String addComment(@PathVariable Long id,
+                             @RequestParam String text,
+                             @RequestParam(required = false) String author,
+                             Authentication authentication,
+                             RedirectAttributes redirectAttributes) {
+
+        Article article = articleService.getById(id);
+        if (article == null) {
+            return "redirect:/articles";
+        }
+
+        Comment comment = new Comment();
+        comment.setText(text);
+
+        if (authentication != null && authentication.isAuthenticated()
+                && !"anonymousUser".equals(authentication.getName())) {
+            comment.setAuthor(authentication.getName());
+        } else {
+            comment.setAuthor(author);
+        }
+
+        comment.setArticle(article);
+        commentRepository.save(comment);
+
+        redirectAttributes.addFlashAttribute("commentSuccess", "Commentaire ajouté ! Vous pouvez en ajouter un autre.");
+        return "redirect:/articles/" + id + "#comment-form";
+    }
+}
